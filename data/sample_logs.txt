@@ -1,0 +1,84 @@
+================================================================================
+ 示例日志文件 - 包含多种测试错误类型
+ 用途：供 LogAnalyzer 分析演示
+================================================================================
+
+
+================================================================================
+ 错误类型 1：接口超时错误
+================================================================================
+
+[2024-06-15 10:23:45,123] INFO    [test_order_api] 开始测试: 创建订单接口
+[2024-06-15 10:23:45,124] DEBUG   [http_client] POST https://api.example.com/orders
+[2024-06-15 10:23:45,124] DEBUG   [http_client] Request headers: {"Content-Type": "application/json", "Authorization": "Bearer ***"}
+[2024-06-15 10:23:45,124] DEBUG   [http_client] Request body: {"user_id": 12345, "product_id": 67890, "quantity": 1}
+[2024-06-15 10:23:45,125] INFO    [http_client] 等待响应中…
+[2024-06-15 10:24:15,456] WARNING [http_client] 请求超时（30s），开始第1次重试
+[2024-06-15 10:24:15,456] INFO    [http_client] 第1次重试: POST https://api.example.com/orders
+[2024-06-15 10:24:45,789] WARNING [http_client] 请求超时（30s），开始第2次重试
+[2024-06-15 10:24:45,789] INFO    [http_client] 第2次重试: POST https://api.example.com/orders
+[2024-06-15 10:25:16,012] WARNING [http_client] 请求超时（30s），开始第3次重试
+[2024-06-15 10:25:16,012] INFO    [http_client] 第3次重试: POST https://api.example.com/orders
+[2024-06-15 10:25:46,345] ERROR   [http_client] 请求失败：达到最大重试次数（3次），所有重试均已超时
+[2024-06-15 10:25:46,345] ERROR   [test_order_api] 测试失败: 创建订单接口 - 超时错误
+[2024-06-15 10:25:46,346] INFO    [test_order_api] 耗时: 121.2s | 结果: FAILED
+
+
+================================================================================
+ 错误类型 2：断言失败错误
+================================================================================
+
+[2024-06-15 11:30:12,456] INFO    [test_user_login] 开始测试: 用户登录功能
+[2024-06-15 11:30:12,457] DEBUG   [http_client] POST https://api.example.com/auth/login
+[2024-06-15 11:30:12,457] DEBUG   [http_client] Request body: {"username": "test_user", "password": "***"}
+[2024-06-15 11:30:12,890] INFO    [http_client] 响应状态码: 200 OK
+[2024-06-15 11:30:12,891] DEBUG   [http_client] Response body: {"code": 400, "message": "Invalid credentials", "data": null}
+[2024-06-15 11:30:12,891] INFO    [test_user_login] 验证响应内容…
+[2024-06-15 11:30:12,892] ERROR   [test_user_login] 断言失败！
+[2024-06-15 11:30:12,892] ERROR   [test_user_login] 期望响应 code = 200，实际 code = 400
+[2024-06-15 11:30:12,892] ERROR   [test_user_login] 期望响应 message = "登录成功"，实际 message = "Invalid credentials"
+[2024-06-15 11:30:12,893] INFO    [test_user_login] 耗时: 0.4s | 结果: FAILED
+
+
+================================================================================
+ 错误类型 3：数据库连接错误
+================================================================================
+
+[2024-06-15 14:15:33,789] INFO    [test_get_user_info] 开始测试: 获取用户信息
+[2024-06-15 14:15:33,790] INFO    [database] 正在连接数据库: mysql://db.example.com:3306/test_db
+[2024-06-15 14:15:34,012] WARNING [database] 数据库连接失败: Connection refused (localhost:3306)
+[2024-06-15 14:15:34,012] INFO    [database] 开始第1次重试…
+[2024-06-15 14:15:34,234] WARNING [database] 数据库连接失败: Connection refused (localhost:3306)
+[2024-06-15 14:15:34,234] INFO    [database] 开始第2次重试…
+[2024-06-15 14:15:34,456] ERROR   [database] 数据库连接失败（已重试2次）: pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'db.example.com:3306' (10061)")
+[2024-06-15 14:15:34,457] ERROR   [test_get_user_info] 测试失败: 无法连接数据库 - 所有重试均失败
+[2024-06-15 14:15:34,457] INFO    [test_get_user_info] 耗时: 0.7s | 结果: FAILED
+
+
+================================================================================
+ 错误类型 4：空指针异常（NullPointerException）
+================================================================================
+
+[2024-06-15 16:45:22,111] INFO    [test_process_order] 开始测试: 订单处理流程
+[2024-06-15 16:45:22,112] DEBUG   [order_service] 获取订单信息: order_id = 99999
+[2024-06-15 16:45:22,113] WARNING [order_service] 未找到订单: order_id = 99999
+[2024-06-15 16:45:22,114] ERROR   [order_service] NullPointerException: Cannot invoke "com.example.Order.getAmount()" because the return value of "com.example.OrderService.findById(long)" is null
+[2024-06-15 16:45:22,114] ERROR   [order_service] 堆栈跟踪:
+[2024-06-15 16:45:22,114] ERROR   [order_service]   at com.example.OrderService.processOrder(OrderService.java:152)
+[2024-06-15 16:45:22,114] ERROR   [order_service]   at com.example.OrderController.handleOrder(OrderController.java:45)
+[2024-06-15 16:45:22,114] ERROR   [order_service]   at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+[2024-06-15 16:45:22,115] ERROR   [test_process_order] 测试失败: 订单处理 - 空指针异常
+[2024-06-15 16:45:22,115] INFO    [test_process_order] 耗时: 0.1s | 结果: FAILED
+
+
+================================================================================
+ 正常日志（用于对比，无错误）
+================================================================================
+
+[2024-06-15 09:00:00,000] INFO    [test_health_check] 开始测试: 健康检查
+[2024-06-15 09:00:00,001] DEBUG   [http_client] GET https://api.example.com/health
+[2024-06-15 09:00:00,500] INFO    [http_client] 响应状态码: 200 OK
+[2024-06-15 09:00:00,501] DEBUG   [http_client] Response body: {"status": "ok", "version": "2.1.0"}
+[2024-06-15 09:00:00,501] INFO    [test_health_check] 断言通过: 响应状态码为 200
+[2024-06-15 09:00:00,502] INFO    [test_health_check] 断言通过: 响应体包含 status=ok
+[2024-06-15 09:00:00,502] INFO    [test_health_check] 耗时: 0.5s | 结果: PASSED
